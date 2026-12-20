@@ -101,6 +101,23 @@ class BatchRequest {
 `@NotEmpty` 要求列表非空，`@NotBlank` 要求每项非空白，`@Mobile` 检查每一项的格式。
 校验失败时，Jakarta Validation 的违规路径中包含对应的列表下标或 Map 键。
 
+## 让后台任务沿用请求编号
+
+使用 Web Starter 时，可在应用中开启以下选项（默认关闭）。
+
+```properties
+a02.web.trace.task-decorator-enabled=true
+```
+
+例如，创建订单的接口调用另一个 Bean 的 `@Async` 方法生成回执。
+在已启用 `@EnableAsync` 且使用 Spring Boot 默认任务执行器的应用里，
+回执日志的 `%X{traceId}` 会与响应头 `X-Trace-Id` 一致，便于按同一个编号查找两段日志。
+只复制提交时的 `traceId`，后台任务结束或抛错时恢复执行线程的原值。
+
+应用已有 `TaskDecorator` Bean 时保留原配置。自行创建的 `ThreadPoolTaskExecutor`
+可显式设置 `TraceIdTaskDecorator`，已有装饰器时可用 Spring 的 `CompositeTaskDecorator` 组合。
+此选项不启用 `@Async`，也不影响直接使用公共线程池的 `CompletableFuture.supplyAsync`。
+
 ## License
 
 [MIT](LICENSE) © 2026 a02-boot contributors
